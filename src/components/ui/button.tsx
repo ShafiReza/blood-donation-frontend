@@ -34,7 +34,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <button ref={ref} className={cn(buttonVariants({ variant, size }), className)} disabled={disabled || loading} {...props}>
         {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-        {children}
+        {/* Wrapped in a real element so browser translation / extensions that rewrite bare text nodes
+            cannot break React's DOM updates ("insertBefore ... not a child of this node"). */}
+        <span className="inline-flex items-center justify-center gap-2">{children}</span>
       </button>
     );
   },
