@@ -67,34 +67,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
   }, [bootstrap, queryClient]);
 
-  const issueToken = useCallback(async () => {
-    const { token, user: u } = await sessionService.token();
+  const issueToken = useCallback(async (sessionToken?: string) => {
+    const { token, user: u } = await sessionService.token(sessionToken);
     tokenStore.set(token);
     setUser(u);
   }, []);
 
   const login = useCallback(
     async (email: string, password: string) => {
-      const { error } = await authClient.signIn.email({ email, password });
+      let sessionToken: string | undefined;
+      const { data, error } = await authClient.signIn.email(
+        { email, password },
+        { onSuccess: (ctx) => { sessionToken = ctx.response.headers.get('set-auth-token') ?? undefined; } },
+      );
       if (error) throw new Error(error.message ?? 'Invalid email or password');
-      await issueToken();
+      // Works even when the browser blocks cross-site cookies (e.g. Incognito).
+      await issueToken(sessionToken ?? (data as { token?: string } | null)?.token);
     },
     [issueToken],
   );
 
   const register = useCallback(
     async (input: RegisterInput) => {
-      const { error } = await authClient.signUp.email({
-        name: input.name,
-        email: input.email,
-        password: input.password,
-        image: input.image,
-        bloodGroup: input.bloodGroup,
-        district: input.district,
-        upazila: input.upazila,
-      });
+      let sessionToken: string | undefined;
+      const { data, error } = await authClient.signUp.email(
+        {
+          name: input.name,
+          email: input.email,
+          password: input.password,
+          image: input.image,
+          bloodGroup: input.bloodGroup,
+          district: input.district,
+          upazila: input.upazila,
+        },
+        { onSuccess: (ctx) => { sessionToken = ctx.response.headers.get('set-auth-token') ?? undefined; } },
+      );
       if (error) throw new Error(error.message ?? 'Could not create your account');
-      await issueToken();
+      await issueToken(sessionToken ?? (data as { token?: string } | null)?.token);
     },
     [issueToken],
   );

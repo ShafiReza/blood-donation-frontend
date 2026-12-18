@@ -13,7 +13,7 @@ export const api = axios.create({ baseURL: API_URL, withCredentials: true, timeo
 
 api.interceptors.request.use((config) => {
   const token = tokenStore.get();
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  if (token && !config.headers.Authorization) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 

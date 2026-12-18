@@ -9,7 +9,15 @@ const clean = (p?: Params) => Object.fromEntries(Object.entries(p ?? {}).filter(
 const get = async <T>(url: string, params?: Params) => (await api.get<ApiResponse<T>>(url, { params: clean(params) })).data;
 
 export const sessionService = {
-  token: async () => (await api.post<ApiResponse<{ token: string; user: User }>>('/session/token')).data.data,
+  /** Exchanges a Better Auth session (cookie, or Bearer session token when cookies are blocked) for an API JWT. */
+  token: async (sessionToken?: string) =>
+    (
+      await api.post<ApiResponse<{ token: string; user: User }>>(
+        '/session/token',
+        undefined,
+        sessionToken ? { headers: { Authorization: `Bearer ${sessionToken}` } } : undefined,
+      )
+    ).data.data,
 };
 
 export const userService = {
