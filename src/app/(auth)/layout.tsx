@@ -1,28 +1,23 @@
-import type { Metadata, Viewport } from 'next';
-import { Fraunces, Inter } from 'next/font/google';
-import './globals.css';
-import { Providers } from './providers';
+import { Logo } from '@/components/logo';
 
-const sans = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
-const display = Fraunces({ subsets: ['latin'], variable: '--font-display', display: 'swap' });
-
-const name = process.env.NEXT_PUBLIC_APP_NAME ?? 'LifeFlow';
-
-export const metadata: Metadata = {
-  title: { default: `${name} – Blood Donation & Community Platform`, template: `%s | ${name}` },
-  description: 'Find blood donors, post urgent donation requests and support the community with LifeFlow.',
-  // Stops Chrome's auto-translate from rewriting React-managed text (which crashes DOM updates).
-  other: { google: 'notranslate' },
-};
-
-export const viewport: Viewport = { themeColor: '#8a0f2e', width: 'device-width', initialScale: 1 };
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" translate="no" className={`${sans.variable} ${display.variable}`}>
-      <body>
-        <Providers>{children}</Providers>
-      </body>
-    </html>
+    <div className="grid min-h-screen lg:grid-cols-[0.9fr_1.1fr]">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-brand-950 p-10 text-white lg:flex">
+        <div aria-hidden className="absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-brand-700/40 blur-3xl" />
+        <Logo light />
+        <div className="relative">
+          <p className="font-display text-4xl font-semibold leading-tight text-balance">One donation. Up to three lives.</p>
+          <p className="mt-4 max-w-md text-brand-200">Create your donor profile once. When a family nearby needs your blood group, you will be the first they can find.</p>
+        </div>
+        <p className="relative text-xs text-brand-300">Blood donation is safe for most healthy adults. Always follow your clinic’s guidance.</p>
+      </aside>
+      <main className="flex items-center justify-center px-4 py-10 sm:px-8">
+        <div className="w-full max-w-lg">
+          <div className="mb-8 lg:hidden"><Logo /></div>
+          {children}
+        </div>
+      </main>
+    </div>
   );
 }
